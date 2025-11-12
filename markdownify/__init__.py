@@ -71,7 +71,7 @@ class MarkdownConverter(object):
         escape_underscores = True
         heading_style = UNDERLINED
         keep_inline_images_in = []
-        newline_style = SPACES
+        newline_style = BACKSLASH
         strip = None
         strong_em_symbol = ASTERISK
         sub_symbol = ''
