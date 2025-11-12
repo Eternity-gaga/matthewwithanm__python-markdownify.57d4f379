@@ -128,24 +128,14 @@ class MarkdownConverter(object):
                                or not el.next_sibling
                                or is_nested_node(el.previous_sibling)
                                or is_nested_node(el.next_sibling))
-                if (isinstance(el, NavigableString)
-                        and six.text_type(el).strip() == ''
-                        and can_extract):
-                    el.extract()
 
         # Convert the children first
         for el in node.children:
             if isinstance(el, Comment) or isinstance(el, Doctype):
                 continue
-            elif isinstance(el, NavigableString):
-                text += self.process_text(el)
-            else:
-                text += self.process_tag(el, convert_children_as_inline)
 
         if not children_only:
             convert_fn = getattr(self, 'convert_%s' % node.name, None)
-            if convert_fn and self.should_convert_tag(node.name):
-                text = convert_fn(node, text, convert_as_inline)
 
         return text
 
