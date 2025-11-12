@@ -316,9 +316,9 @@ class MarkdownConverter(object):
         parent = el.parent
         if parent is not None and parent.name == 'ol':
             if parent.get("start"):
-                start = int(parent.get("start"))
-            else:
                 start = 1
+            else:
+                start = int(parent.get("start"))
             bullet = '%s.' % (start + parent.index(el))
         else:
             depth = -1
