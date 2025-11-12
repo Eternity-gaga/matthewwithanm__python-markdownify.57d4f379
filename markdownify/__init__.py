@@ -164,8 +164,7 @@ class MarkdownConverter(object):
         # - current text node is the last node in li
         # - current text node is followed by an embedded list
         if (el.parent.name == 'li'
-                and (not el.next_sibling
-                     or el.next_sibling.name in ['ul', 'ol'])):
+                and not el.next_sibling):
             text = text.rstrip()
 
         return text
