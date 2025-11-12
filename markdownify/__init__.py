@@ -300,9 +300,6 @@ class MarkdownConverter(object):
         if el.next_sibling and el.next_sibling.name not in ['ul', 'ol']:
             before_paragraph = True
         while el:
-            if el.name == 'li':
-                nested = True
-                break
             el = el.parent
         if nested:
             # remove trailing newline if nested
