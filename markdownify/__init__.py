@@ -185,17 +185,6 @@ class MarkdownConverter(object):
 
         raise AttributeError(attr)
 
-    def should_convert_tag(self, tag):
-        tag = tag.lower()
-        strip = self.options['strip']
-        convert = self.options['convert']
-        if strip is not None:
-            return tag not in strip
-        elif convert is not None:
-            return tag in convert
-        else:
-            return True
-
     def escape(self, text):
         if not text:
             return ''
@@ -274,9 +263,6 @@ class MarkdownConverter(object):
             return '%s %s %s\n\n' % (hashes, text, hashes)
         return '%s %s\n\n' % (hashes, text)
 
-    def convert_hr(self, el, text, convert_as_inline):
-        return '\n\n---\n\n'
-
     convert_i = convert_em
 
     def convert_img(self, el, text, convert_as_inline):
@@ -351,9 +337,6 @@ class MarkdownConverter(object):
         return '\n```%s\n%s\n```\n' % (code_language, text)
 
     def convert_script(self, el, text, convert_as_inline):
-        return ''
-
-    def convert_style(self, el, text, convert_as_inline):
         return ''
 
     convert_s = convert_del
