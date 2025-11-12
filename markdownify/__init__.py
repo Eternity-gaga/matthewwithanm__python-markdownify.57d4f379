@@ -33,10 +33,17 @@ def chomp(text):
     This function is used to prevent conversions like
         <b> foo</b> => ** foo**
     """
-    prefix = ' ' if text and text[0] == ' ' else ''
-    suffix = ' ' if text and text[-1] == ' ' else ''
-    text = text.strip()
-    return (prefix, suffix, text)
+    if not text:
+        return ('', '', '')
+    
+    has_leading = text[0].isspace()
+    has_trailing = text[-1].isspace()
+    
+    stripped = text.strip()
+    prefix = ' ' if has_leading else ''
+    suffix = ' ' if has_trailing else ''
+    
+    return (prefix, suffix, stripped)
 
 
 def abstract_inline_conversion(markup_fn):
