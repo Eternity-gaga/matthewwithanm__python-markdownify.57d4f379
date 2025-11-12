@@ -93,7 +93,7 @@ class MarkdownConverter(object):
                              ' convert, but not both.')
 
     def convert(self, html):
-        soup = BeautifulSoup(html, 'html.parser')
+        soup = BeautifulSoup(html, 'html5lib')
         return self.convert_soup(soup)
 
     def convert_soup(self, soup):
