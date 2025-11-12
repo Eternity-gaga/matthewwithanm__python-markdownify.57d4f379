@@ -275,7 +275,9 @@ class MarkdownConverter(object):
         return '%s %s\n\n' % (hashes, text)
 
     def convert_hr(self, el, text, convert_as_inline):
-        return '\n\n---\n\n'
+        if convert_as_inline:
+            return '\n\n---\n\n'
+        return ''
 
     convert_i = convert_em
 
