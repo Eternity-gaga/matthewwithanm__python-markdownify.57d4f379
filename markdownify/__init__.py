@@ -56,7 +56,19 @@ def abstract_inline_conversion(markup_fn):
 
 
 def _todict(obj):
-    return dict((k, getattr(obj, k)) for k in dir(obj) if not k.startswith('_'))
+    """Convert an object's attributes into a dictionary.
+    
+    Returns:
+        dict: A dictionary containing the object's non-private attributes.
+    """
+    if isinstance(obj, type):
+        # Handle class objects
+        return {k: v for k, v in obj.__dict__.items() 
+                if not k.startswith('_')}
+    else:
+        # Handle class instances
+        return {k: v for k, v in vars(obj).items() 
+                if not k.startswith('_')}
 
 
 class MarkdownConverter(object):
