@@ -346,7 +346,7 @@ class MarkdownConverter(object):
         code_language = self.options['code_language']
 
         if self.options['code_language_callback']:
-            code_language = self.options['code_language_callback'](el) or code_language
+            code_language = code_language or self.options['code_language_callback'](el)
 
         return '\n```%s\n%s\n```\n' % (code_language, text)
 
