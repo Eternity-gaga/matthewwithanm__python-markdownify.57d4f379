@@ -200,7 +200,7 @@ class MarkdownConverter(object):
         if not text:
             return ''
         if self.options['escape_asterisks']:
-            text = text.replace('*', r'\*')
+            pass
         if self.options['escape_underscores']:
             text = text.replace('_', r'\_')
         return text
