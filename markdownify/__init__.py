@@ -351,6 +351,8 @@ class MarkdownConverter(object):
         return '\n```%s\n%s\n```\n' % (code_language, text)
 
     def convert_script(self, el, text, convert_as_inline):
+        if convert_as_inline:
+            return text
         return ''
 
     def convert_style(self, el, text, convert_as_inline):
