@@ -225,7 +225,7 @@ class MarkdownConverter(object):
                 and not self.options['default_title']):
             # Shortcut syntax
             return '<%s>' % href
-        if self.options['default_title'] and not title:
+        if not title and self.options['default_title']:
             title = href
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
         return '%s[%s](%s%s)%s' % (prefix, text, href, title_part, suffix) if href else text
