@@ -313,22 +313,51 @@ class MarkdownConverter(object):
     convert_ol = convert_list
 
     def convert_li(self, el, text, convert_as_inline):
+        """TODO: Implement this function"""
         parent = el.parent
-        if parent is not None and parent.name == 'ol':
-            if parent.get("start"):
-                start = int(parent.get("start"))
-            else:
-                start = 1
-            bullet = '%s.' % (start + parent.index(el))
+        if parent is None:
+            return text
+    
+        # Determine if this is an ordered or unordered list
+        is_ordered = parent.name == 'ol'
+    
+        # Get the bullet or number
+        if is_ordered:
+            # Find position among li siblings
+            pos = 0
+            for sibling in parent.children:
+                if sibling.name == 'li':
+                    pos += 1
+                    if sibling is el:
+                        break
+            prefix = f'{pos}. '
         else:
-            depth = -1
-            while el:
-                if el.name == 'ul':
-                    depth += 1
-                el = el.parent
+            # Use first bullet character from options
             bullets = self.options['bullets']
-            bullet = bullets[depth % len(bullets)]
-        return '%s %s\n' % (bullet, (text or '').strip())
+            prefix = f'{bullets[0]} ' if bullets else '* '
+    
+        # Handle nested lists
+        nested = False
+        level = 0
+        current = el.parent
+        while current and current.name in ['ul', 'ol']:
+            if current.parent and current.parent.name == 'li':
+                level += 1
+            current = current.parent
+    
+        # Indent nested items
+        if level > 0:
+            prefix = '    ' * (level) + prefix
+    
+        # Handle empty items
+        if not text.strip():
+            return prefix + '\n'
+    
+        # Format the list item
+        lines = text.split('\n')
+        first_line = prefix + lines[0].strip()
+        remaining_lines = ['    ' * (level + 1) + line.strip() for line in lines[1:]]
+        return '\n'.join([first_line] + remaining_lines) + '\n'
 
     def convert_p(self, el, text, convert_as_inline):
         if convert_as_inline:
