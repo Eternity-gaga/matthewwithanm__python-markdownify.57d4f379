@@ -296,7 +296,6 @@ class MarkdownConverter(object):
         # Ignoring convert_to_inline for list.
 
         nested = False
-        before_paragraph = False
         if el.next_sibling and el.next_sibling.name not in ['ul', 'ol']:
             before_paragraph = True
         while el:
