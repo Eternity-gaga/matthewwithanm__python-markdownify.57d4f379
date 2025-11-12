@@ -331,14 +331,18 @@ class MarkdownConverter(object):
         return '%s %s\n' % (bullet, (text or '').strip())
 
     def convert_p(self, el, text, convert_as_inline):
+        """Convert paragraph elements to Markdown"""
         if convert_as_inline:
             return text
+    
+        text = text.strip()
+        if not text:
+            return ''
+    
         if self.options['wrap']:
-            text = fill(text,
-                        width=self.options['wrap_width'],
-                        break_long_words=False,
-                        break_on_hyphens=False)
-        return '%s\n\n' % text if text else ''
+            text = fill(text, width=self.options['wrap_width'])
+    
+        return '\n' + text + '\n\n'
 
     def convert_pre(self, el, text, convert_as_inline):
         if not text:
