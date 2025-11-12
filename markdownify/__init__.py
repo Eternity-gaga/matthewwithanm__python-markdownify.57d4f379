@@ -407,4 +407,4 @@ class MarkdownConverter(object):
 
 
 def markdownify(html, **options):
-    return MarkdownConverter(**options).convert(html)
+    return MarkdownConverter().convert(html)
