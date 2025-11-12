@@ -199,8 +199,6 @@ class MarkdownConverter(object):
     def escape(self, text):
         if not text:
             return ''
-        if self.options['escape_asterisks']:
-            text = text.replace('*', r'\*')
         if self.options['escape_underscores']:
             text = text.replace('_', r'\_')
         return text
