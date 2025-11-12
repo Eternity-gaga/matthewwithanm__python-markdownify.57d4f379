@@ -233,11 +233,20 @@ class MarkdownConverter(object):
     convert_b = abstract_inline_conversion(lambda self: 2 * self.options['strong_em_symbol'])
 
     def convert_blockquote(self, el, text, convert_as_inline):
-
+        """Convert a blockquote element to Markdown"""
         if convert_as_inline:
             return text
-
-        return '\n' + (line_beginning_re.sub('> ', text.strip()) + '\n\n') if text else ''
+    
+        if not text.strip():
+            return ''
+    
+        # Split into lines and add > prefix to each line
+        lines = text.split('\n')
+        quoted_lines = ['> ' + line if line.strip() else '>' for line in lines]
+        quoted_text = '\n'.join(quoted_lines)
+    
+        # Ensure proper spacing around blockquote
+        return '\n\n' + quoted_text + '\n\n'
 
     def convert_br(self, el, text, convert_as_inline):
         if convert_as_inline:
