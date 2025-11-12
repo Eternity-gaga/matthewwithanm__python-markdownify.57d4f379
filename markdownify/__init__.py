@@ -266,7 +266,7 @@ class MarkdownConverter(object):
 
         style = self.options['heading_style'].lower()
         text = text.strip()
-        if style == UNDERLINED and n <= 2:
+        if style == UNDERLINED and n < 2:
             line = '=' if n == 1 else '-'
             return self.underline(text, line)
         hashes = '#' * n
