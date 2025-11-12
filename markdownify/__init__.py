@@ -213,22 +213,23 @@ class MarkdownConverter(object):
         return '%s\n%s\n\n' % (text, pad_char * len(text)) if text else ''
 
     def convert_a(self, el, text, convert_as_inline):
+        """TODO: Implement this function"""
+        href = el.get('href', '') or ''
+        title = el.get('title', '') or ''
         prefix, suffix, text = chomp(text)
-        if not text:
+    
+        if not text and not href:
             return ''
-        href = el.get('href')
-        title = el.get('title')
-        # For the replacement see #29: text nodes underscores are escaped
-        if (self.options['autolinks']
-                and text.replace(r'\_', '_') == href
-                and not title
-                and not self.options['default_title']):
-            # Shortcut syntax
-            return '<%s>' % href
-        if self.options['default_title'] and not title:
-            title = href
+    
+        if not href:
+            return text
+    
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
-        return '%s[%s](%s%s)%s' % (prefix, text, href, title_part, suffix) if href else text
+    
+        if convert_as_inline:
+            return '%s[%s](%s%s)%s' % (prefix, text, href, title_part, suffix)
+    
+        return '[%s](%s%s)' % (text, href, title_part)
 
     convert_b = abstract_inline_conversion(lambda self: 2 * self.options['strong_em_symbol'])
 
