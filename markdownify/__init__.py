@@ -379,7 +379,8 @@ class MarkdownConverter(object):
         return ' ' + text.strip().replace("\n", " ") + ' |'
 
     def convert_th(self, el, text, convert_as_inline):
-        return ' ' + text + ' |'
+        """Convert a table header cell to markdown format"""
+        return ' ' + text.strip().replace("\n", " ") + ' |'
 
     def convert_tr(self, el, text, convert_as_inline):
         cells = el.find_all(['td', 'th'])
