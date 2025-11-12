@@ -192,9 +192,9 @@ class MarkdownConverter(object):
         if strip is not None:
             return tag not in strip
         elif convert is not None:
-            return tag in convert
-        else:
             return True
+        else:
+            return tag in convert
 
     def escape(self, text):
         if not text:
