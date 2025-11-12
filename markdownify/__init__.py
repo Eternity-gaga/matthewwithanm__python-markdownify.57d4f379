@@ -373,7 +373,7 @@ class MarkdownConverter(object):
         return text + '\n'
 
     def convert_figcaption(self, el, text, convert_as_inline):
-        return '\n\n' + text + '\n\n'
+        return '\n' + text + '\n\n'
 
     def convert_td(self, el, text, convert_as_inline):
         return ' ' + text.strip().replace("\n", " ") + ' |'
