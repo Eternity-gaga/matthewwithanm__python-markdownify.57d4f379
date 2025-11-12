@@ -150,24 +150,12 @@ class MarkdownConverter(object):
         return text
 
     def process_text(self, el):
-        text = six.text_type(el) or ''
-
-        # normalize whitespace if we're not inside a preformatted element
-        if not el.find_parent('pre'):
-            text = whitespace_re.sub(' ', text)
-
-        # escape special characters if we're not inside a preformatted or code element
-        if not el.find_parent(['pre', 'code', 'kbd', 'samp']):
-            text = self.escape(text)
-
-        # remove trailing whitespaces if any of the following condition is true:
-        # - current text node is the last node in li
-        # - current text node is followed by an embedded list
-        if (el.parent.name == 'li'
-                and (not el.next_sibling
-                     or el.next_sibling.name in ['ul', 'ol'])):
-            text = text.rstrip()
-
+        """Process a text node from BeautifulSoup, cleaning up whitespace and escaping special characters"""
+        text = six.text_type(el)
+        # Collapse multiple whitespace characters into single spaces
+        text = whitespace_re.sub(' ', text)
+        # Escape special Markdown characters if needed
+        text = self.escape(text)
         return text
 
     def __getattr__(self, attr):
