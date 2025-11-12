@@ -150,7 +150,6 @@ class MarkdownConverter(object):
         return text
 
     def process_text(self, el):
-        text = six.text_type(el) or ''
 
         # normalize whitespace if we're not inside a preformatted element
         if not el.find_parent('pre'):
