@@ -345,9 +345,6 @@ class MarkdownConverter(object):
             return ''
         code_language = self.options['code_language']
 
-        if self.options['code_language_callback']:
-            code_language = self.options['code_language_callback'](el) or code_language
-
         return '\n```%s\n%s\n```\n' % (code_language, text)
 
     def convert_script(self, el, text, convert_as_inline):
