@@ -261,18 +261,27 @@ class MarkdownConverter(object):
     convert_kbd = convert_code
 
     def convert_hn(self, n, el, text, convert_as_inline):
+        """Convert h1-h6 tags to Markdown headers"""
         if convert_as_inline:
             return text
-
-        style = self.options['heading_style'].lower()
+        
         text = text.strip()
-        if style == UNDERLINED and n <= 2:
-            line = '=' if n == 1 else '-'
-            return self.underline(text, line)
-        hashes = '#' * n
-        if style == ATX_CLOSED:
-            return '%s %s %s\n\n' % (hashes, text, hashes)
-        return '%s %s\n\n' % (hashes, text)
+        if not text:
+            return ''
+        
+        style = self.options['heading_style']
+    
+        if style == UNDERLINED and n in (1, 2):
+            # Underlined headers only work for h1 and h2 in Markdown
+            underline_char = '=' if n == 1 else '-'
+            return self.underline(text, underline_char)
+        else:
+            # ATX or ATX_CLOSED style for all headers
+            hashes = '#' * n
+            if style == ATX_CLOSED:
+                return f"{hashes} {text} {hashes}\n\n"
+            else:
+                return f"{hashes} {text}\n\n"
 
     def convert_hr(self, el, text, convert_as_inline):
         return '\n\n---\n\n'
