@@ -108,7 +108,7 @@ class MarkdownConverter(object):
         isCell = node.name in ['td', 'th']
         convert_children_as_inline = convert_as_inline
 
-        if not children_only and (isHeading or isCell):
+        if not children_only and isCell:
             convert_children_as_inline = True
 
         # Remove whitespace-only textnodes in purely nested nodes
