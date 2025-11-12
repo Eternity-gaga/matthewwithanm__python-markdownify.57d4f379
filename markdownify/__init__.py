@@ -113,9 +113,27 @@ class MarkdownConverter(object):
 
         # Remove whitespace-only textnodes in purely nested nodes
         def is_nested_node(el):
-            return el and el.name in ['ol', 'ul', 'li',
-                                      'table', 'thead', 'tbody', 'tfoot',
-                                      'tr', 'td', 'th']
+            """Returns True if the element is a nested node that can contain other elements"""
+            if isinstance(el, NavigableString):
+                return False
+        
+            # Common inline elements that shouldn't be considered nested nodes
+            inline_elements = {
+                'a', 'span', 'strong', 'em', 'b', 'i', 'u', 'code', 'kbd', 'samp',
+                'var', 'sub', 'sup', 'small', 'q', 'cite', 'abbr', 'dfn', 'time',
+                'mark', 'ruby', 'rt', 'rp', 'bdi', 'bdo', 'wbr', 'img', 'br', 'hr',
+                'input', 'button', 'select', 'textarea', 'label'
+            }
+    
+            # Void elements that can't contain content
+            void_elements = {
+                'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                'link', 'meta', 'param', 'source', 'track', 'wbr'
+            }
+    
+            return (not el.name in inline_elements and 
+                    not el.name in void_elements and
+                    hasattr(el, 'children'))
 
         if is_nested_node(node):
             for el in node.children:
