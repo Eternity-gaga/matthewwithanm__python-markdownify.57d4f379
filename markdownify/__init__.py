@@ -249,7 +249,7 @@ class MarkdownConverter(object):
             return '  \n'
 
     def convert_code(self, el, text, convert_as_inline):
-        if el.parent.name == 'pre':
+        if el.parent.name != 'pre':
             return text
         converter = abstract_inline_conversion(lambda self: '`')
         return converter(self, el, text, convert_as_inline)
