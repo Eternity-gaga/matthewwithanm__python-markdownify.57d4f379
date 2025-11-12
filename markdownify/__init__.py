@@ -292,9 +292,6 @@ class MarkdownConverter(object):
 
     def convert_list(self, el, text, convert_as_inline):
 
-        # Converting a list to inline is undefined.
-        # Ignoring convert_to_inline for list.
-
         nested = False
         before_paragraph = False
         if el.next_sibling and el.next_sibling.name not in ['ul', 'ol']:
@@ -305,9 +302,8 @@ class MarkdownConverter(object):
                 break
             el = el.parent
         if nested:
-            # remove trailing newline if nested
-            return '\n' + self.indent(text, 1).rstrip()
-        return text + ('\n' if before_paragraph else '')
+            return '\n' + self.indent(text, 1).rstrip() + ('\n' if before_paragraph else '')
+        return text
 
     convert_ul = convert_list
     convert_ol = convert_list
