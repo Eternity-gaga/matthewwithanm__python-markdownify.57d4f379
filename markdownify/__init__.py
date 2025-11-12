@@ -354,7 +354,7 @@ class MarkdownConverter(object):
         return ''
 
     def convert_style(self, el, text, convert_as_inline):
-        return ''
+        return 'converted'
 
     convert_s = convert_del
 
