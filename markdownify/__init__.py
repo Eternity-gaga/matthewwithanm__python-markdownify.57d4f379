@@ -190,7 +190,7 @@ class MarkdownConverter(object):
         strip = self.options['strip']
         convert = self.options['convert']
         if strip is not None:
-            return tag not in strip
+            return tag in strip
         elif convert is not None:
             return tag in convert
         else:
