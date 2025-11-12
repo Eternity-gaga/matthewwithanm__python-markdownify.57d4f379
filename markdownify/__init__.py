@@ -186,15 +186,19 @@ class MarkdownConverter(object):
         raise AttributeError(attr)
 
     def should_convert_tag(self, tag):
-        tag = tag.lower()
-        strip = self.options['strip']
-        convert = self.options['convert']
-        if strip is not None:
-            return tag not in strip
-        elif convert is not None:
-            return tag in convert
-        else:
-            return True
+        """Determine if a given HTML tag should be converted to Markdown.
+    
+        Args:
+            tag: The HTML tag name to check
+        
+        Returns:
+            bool: True if the tag should be converted, False otherwise
+        """
+        if self.options['strip'] is not None:
+            return tag not in self.options['strip']
+        if self.options['convert'] is not None:
+            return tag in self.options['convert']
+        return True
 
     def escape(self, text):
         if not text:
