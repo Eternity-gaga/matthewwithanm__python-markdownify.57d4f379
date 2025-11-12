@@ -209,8 +209,11 @@ class MarkdownConverter(object):
         return line_beginning_re.sub('\t' * level, text) if text else ''
 
     def underline(self, text, pad_char):
-        text = (text or '').rstrip()
-        return '%s\n%s\n\n' % (text, pad_char * len(text)) if text else ''
+        """TODO: Implement this function"""
+        if not text:
+            return ''
+        underline = pad_char * len(text.strip())
+        return '%s\n%s\n\n' % (text.strip(), underline)
 
     def convert_a(self, el, text, convert_as_inline):
         prefix, suffix, text = chomp(text)
