@@ -46,13 +46,12 @@ def abstract_inline_conversion(markup_fn):
     that is returned by markup_fn. markup_fn is necessary to allow for
     references to self.strong_em_symbol etc.
     """
-    def implementation(self, el, text, convert_as_inline):
-        markup = markup_fn(self)
+    def converter(self, el, text, convert_as_inline):
         prefix, suffix, text = chomp(text)
         if not text:
             return ''
-        return '%s%s%s%s%s' % (prefix, markup, text, markup, suffix)
-    return implementation
+        return '%s%s%s%s' % (prefix, markup_fn(self), text, markup_fn(self), suffix)
+    return converter
 
 
 def _todict(obj):
