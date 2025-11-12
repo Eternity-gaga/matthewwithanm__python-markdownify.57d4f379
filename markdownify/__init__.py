@@ -284,8 +284,7 @@ class MarkdownConverter(object):
         src = el.attrs.get('src', None) or ''
         title = el.attrs.get('title', None) or ''
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
-        if (convert_as_inline
-                and el.parent.name not in self.options['keep_inline_images_in']):
+        if convert_as_inline:
             return alt
 
         return '![%s](%s%s)' % (alt, src, title_part)
