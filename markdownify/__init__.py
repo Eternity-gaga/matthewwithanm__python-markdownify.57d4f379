@@ -197,12 +197,32 @@ class MarkdownConverter(object):
             return True
 
     def escape(self, text):
+        """Escape special Markdown characters in the given text."""
         if not text:
-            return ''
-        if self.options['escape_asterisks']:
-            text = text.replace('*', r'\*')
-        if self.options['escape_underscores']:
-            text = text.replace('_', r'\_')
+            return text
+    
+        # Escape backslash first to avoid double escaping
+        text = text.replace('\\', r'\\')
+    
+        # Escape other special characters
+        text = text.replace('`', r'\`')
+        text = text.replace('*', r'\*') if self.options['escape_asterisks'] else text
+        text = text.replace('_', r'\_') if self.options['escape_underscores'] else text
+        text = text.replace('[', r'\[')
+        text = text.replace(']', r'\]')
+        text = text.replace('<', r'\<')
+        text = text.replace('>', r'\>')
+        text = text.replace('#', r'\#')
+        text = text.replace('+', r'\+')
+        text = text.replace('-', r'\-')
+        text = text.replace('.', r'\.')
+        text = text.replace('!', r'\!')
+        text = text.replace('{', r'\{')
+        text = text.replace('}', r'\}')
+    
+        # Escape numbers followed by dots at start of line (ordered list markers)
+        text = re.sub(r'(?m)^(\d+)\.', r'\1\.', text)
+    
         return text
 
     def indent(self, text, level):
