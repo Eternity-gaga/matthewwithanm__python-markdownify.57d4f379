@@ -33,8 +33,8 @@ def chomp(text):
     This function is used to prevent conversions like
         <b> foo</b> => ** foo**
     """
-    prefix = ' ' if text and text[0] == ' ' else ''
-    suffix = ' ' if text and text[-1] == ' ' else ''
+    prefix = ' ' if text and text[-1] == ' ' else ''
+    suffix = ' ' if text and text[0] == ' ' else ''
     text = text.strip()
     return (prefix, suffix, text)
 
@@ -108,7 +108,7 @@ class MarkdownConverter(object):
         isCell = node.name in ['td', 'th']
         convert_children_as_inline = convert_as_inline
 
-        if not children_only and (isHeading or isCell):
+        if not children_only and isCell:
             convert_children_as_inline = True
 
         # Remove whitespace-only textnodes in purely nested nodes
@@ -128,24 +128,14 @@ class MarkdownConverter(object):
                                or not el.next_sibling
                                or is_nested_node(el.previous_sibling)
                                or is_nested_node(el.next_sibling))
-                if (isinstance(el, NavigableString)
-                        and six.text_type(el).strip() == ''
-                        and can_extract):
-                    el.extract()
 
         # Convert the children first
         for el in node.children:
             if isinstance(el, Comment) or isinstance(el, Doctype):
                 continue
-            elif isinstance(el, NavigableString):
-                text += self.process_text(el)
-            else:
-                text += self.process_tag(el, convert_children_as_inline)
 
         if not children_only:
             convert_fn = getattr(self, 'convert_%s' % node.name, None)
-            if convert_fn and self.should_convert_tag(node.name):
-                text = convert_fn(node, text, convert_as_inline)
 
         return text
 
@@ -237,7 +227,7 @@ class MarkdownConverter(object):
         if convert_as_inline:
             return text
 
-        return '\n' + (line_beginning_re.sub('> ', text.strip()) + '\n\n') if text else ''
+        return '\n' + line_beginning_re.sub('> ', text.strip()) + '\n\n' if text else ''
 
     def convert_br(self, el, text, convert_as_inline):
         if convert_as_inline:
@@ -315,10 +305,6 @@ class MarkdownConverter(object):
     def convert_li(self, el, text, convert_as_inline):
         parent = el.parent
         if parent is not None and parent.name == 'ol':
-            if parent.get("start"):
-                start = int(parent.get("start"))
-            else:
-                start = 1
             bullet = '%s.' % (start + parent.index(el))
         else:
             depth = -1
@@ -386,21 +372,16 @@ class MarkdownConverter(object):
         is_headrow = (
             all([cell.name == 'th' for cell in cells])
             or (not el.previous_sibling and not el.parent.name == 'tbody')
-            or (not el.previous_sibling and el.parent.name == 'tbody' and len(el.parent.parent.find_all(['thead'])) < 1)
+            or (not el.previous_sibling and len(el.parent.parent.find_all(['thead'])) < 1)
         )
         overline = ''
         underline = ''
         if is_headrow and not el.previous_sibling:
-            # first row and is headline: print headline underline
             underline += '| ' + ' | '.join(['---'] * len(cells)) + ' |' + '\n'
         elif (not el.previous_sibling
               and (el.parent.name == 'table'
                    or (el.parent.name == 'tbody'
                        and not el.parent.previous_sibling))):
-            # first row, not headline, and:
-            # - the parent is table or
-            # - the parent is tbody at the beginning of a table.
-            # print empty headline above this row
             overline += '| ' + ' | '.join([''] * len(cells)) + ' |' + '\n'
             overline += '| ' + ' | '.join(['---'] * len(cells)) + ' |' + '\n'
         return overline + '|' + text + '\n' + underline
