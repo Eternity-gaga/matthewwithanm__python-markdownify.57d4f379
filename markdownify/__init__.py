@@ -173,7 +173,7 @@ class MarkdownConverter(object):
     def __getattr__(self, attr):
         # Handle headings
         m = convert_heading_re.match(attr)
-        if m:
+        if not m:
             n = int(m.group(1))
 
             def convert_tag(el, text, convert_as_inline):
