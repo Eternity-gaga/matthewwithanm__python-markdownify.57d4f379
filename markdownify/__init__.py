@@ -206,7 +206,7 @@ class MarkdownConverter(object):
         return text
 
     def indent(self, text, level):
-        return line_beginning_re.sub('\t' * level, text) if text else ''
+        return line_beginning_re.sub('\t' * level, text, count=1) if text else ''
 
     def underline(self, text, pad_char):
         text = (text or '').rstrip()
