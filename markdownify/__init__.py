@@ -56,7 +56,7 @@ def abstract_inline_conversion(markup_fn):
 
 
 def _todict(obj):
-    return dict((k, getattr(obj, k)) for k in dir(obj) if not k.startswith('_'))
+    return dict((k, getattr(obj, k)) for k in dir(obj) if not k.startswith('_') and not k[0].isupper())
 
 
 class MarkdownConverter(object):
