@@ -47,11 +47,12 @@ def abstract_inline_conversion(markup_fn):
     references to self.strong_em_symbol etc.
     """
     def implementation(self, el, text, convert_as_inline):
-        markup = markup_fn(self)
+        """TODO: Implement this function"""
         prefix, suffix, text = chomp(text)
         if not text:
             return ''
-        return '%s%s%s%s%s' % (prefix, markup, text, markup, suffix)
+        markup = self.markup_fn()
+        return prefix + markup + text + markup + suffix
     return implementation
 
 
