@@ -93,6 +93,7 @@ class MarkdownConverter(object):
                              ' convert, but not both.')
 
     def convert(self, html):
+        """Convert the given HTML to Markdown"""
         soup = BeautifulSoup(html, 'html.parser')
         return self.convert_soup(soup)
 
