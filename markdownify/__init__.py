@@ -33,10 +33,17 @@ def chomp(text):
     This function is used to prevent conversions like
         <b> foo</b> => ** foo**
     """
-    prefix = ' ' if text and text[0] == ' ' else ''
-    suffix = ' ' if text and text[-1] == ' ' else ''
-    text = text.strip()
-    return (prefix, suffix, text)
+    if not text:
+        return ('', '', '')
+    
+    has_leading = text[0].isspace()
+    has_trailing = text[-1].isspace()
+    
+    stripped = text.strip()
+    prefix = ' ' if has_leading else ''
+    suffix = ' ' if has_trailing else ''
+    
+    return (prefix, suffix, stripped)
 
 
 def abstract_inline_conversion(markup_fn):
@@ -100,53 +107,37 @@ class MarkdownConverter(object):
         return self.process_tag(soup, convert_as_inline=False, children_only=True)
 
     def process_tag(self, node, convert_as_inline, children_only=False):
-        text = ''
-
-        # markdown headings or cells can't include
-        # block elements (elements w/newlines)
-        isHeading = html_heading_re.match(node.name) is not None
-        isCell = node.name in ['td', 'th']
-        convert_children_as_inline = convert_as_inline
-
-        if not children_only and (isHeading or isCell):
-            convert_children_as_inline = True
-
-        # Remove whitespace-only textnodes in purely nested nodes
-        def is_nested_node(el):
-            return el and el.name in ['ol', 'ul', 'li',
-                                      'table', 'thead', 'tbody', 'tfoot',
-                                      'tr', 'td', 'th']
-
-        if is_nested_node(node):
-            for el in node.children:
-                # Only extract (remove) whitespace-only text node if any of the
-                # conditions is true:
-                # - el is the first element in its parent
-                # - el is the last element in its parent
-                # - el is adjacent to an nested node
-                can_extract = (not el.previous_sibling
-                               or not el.next_sibling
-                               or is_nested_node(el.previous_sibling)
-                               or is_nested_node(el.next_sibling))
-                if (isinstance(el, NavigableString)
-                        and six.text_type(el).strip() == ''
-                        and can_extract):
-                    el.extract()
-
-        # Convert the children first
-        for el in node.children:
-            if isinstance(el, Comment) or isinstance(el, Doctype):
-                continue
-            elif isinstance(el, NavigableString):
-                text += self.process_text(el)
-            else:
-                text += self.process_tag(el, convert_children_as_inline)
-
-        if not children_only:
+        """Process an HTML node and convert it to Markdown"""
+        output = []
+    
+        # Handle string nodes
+        if isinstance(node, NavigableString):
+            return self.process_text(node)
+    
+        # Skip comments and doctypes
+        if isinstance(node, (Comment, Doctype)):
+            return ''
+    
+        # Handle tag nodes
+        if not children_only and hasattr(node, 'name'):
+            if not self.should_convert_tag(node.name):
+                return ''
+    
+        # Process children
+        for child in node.children:
+            output.append(self.process_tag(child, convert_as_inline, False))
+        text = ''.join(output)
+    
+        # Return just the processed children if requested
+        if children_only:
+            return text
+    
+        # Handle special cases for tags
+        if hasattr(node, 'name'):
             convert_fn = getattr(self, 'convert_%s' % node.name, None)
-            if convert_fn and self.should_convert_tag(node.name):
-                text = convert_fn(node, text, convert_as_inline)
-
+            if convert_fn:
+                return convert_fn(node, text, convert_as_inline)
+    
         return text
 
     def process_text(self, el):
@@ -186,7 +177,6 @@ class MarkdownConverter(object):
         raise AttributeError(attr)
 
     def should_convert_tag(self, tag):
-        tag = tag.lower()
         strip = self.options['strip']
         convert = self.options['convert']
         if strip is not None:
@@ -315,17 +305,9 @@ class MarkdownConverter(object):
     def convert_li(self, el, text, convert_as_inline):
         parent = el.parent
         if parent is not None and parent.name == 'ol':
-            if parent.get("start"):
-                start = int(parent.get("start"))
-            else:
-                start = 1
             bullet = '%s.' % (start + parent.index(el))
         else:
             depth = -1
-            while el:
-                if el.name == 'ul':
-                    depth += 1
-                el = el.parent
             bullets = self.options['bullets']
             bullet = bullets[depth % len(bullets)]
         return '%s %s\n' % (bullet, (text or '').strip())
