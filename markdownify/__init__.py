@@ -171,18 +171,11 @@ class MarkdownConverter(object):
         return text
 
     def __getattr__(self, attr):
-        # Handle headings
+        """Handle dynamic conversion methods for heading tags (h1-h6)"""
         m = convert_heading_re.match(attr)
         if m:
             n = int(m.group(1))
-
-            def convert_tag(el, text, convert_as_inline):
-                return self.convert_hn(n, el, text, convert_as_inline)
-
-            convert_tag.__name__ = 'convert_h%s' % n
-            setattr(self, convert_tag.__name__, convert_tag)
-            return convert_tag
-
+            return lambda el, text, convert_as_inline: self.convert_hn(n, el, text, convert_as_inline)
         raise AttributeError(attr)
 
     def should_convert_tag(self, tag):
