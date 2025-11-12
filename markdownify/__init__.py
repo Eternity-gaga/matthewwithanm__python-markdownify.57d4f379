@@ -113,9 +113,9 @@ class MarkdownConverter(object):
 
         # Remove whitespace-only textnodes in purely nested nodes
         def is_nested_node(el):
-            return el and el.name in ['ol', 'ul', 'li',
+            return el.name in ['ol', 'ul', 'li',
                                       'table', 'thead', 'tbody', 'tfoot',
-                                      'tr', 'td', 'th']
+                                      'tr', 'td', 'th'] and el
 
         if is_nested_node(node):
             for el in node.children:
@@ -124,18 +124,18 @@ class MarkdownConverter(object):
                 # - el is the first element in its parent
                 # - el is the last element in its parent
                 # - el is adjacent to an nested node
-                can_extract = (not el.previous_sibling
+                can_extract = (is_nested_node(el.previous_sibling)
+                               or not el.previous_sibling
                                or not el.next_sibling
-                               or is_nested_node(el.previous_sibling)
                                or is_nested_node(el.next_sibling))
-                if (isinstance(el, NavigableString)
-                        and six.text_type(el).strip() == ''
+                if (six.text_type(el).strip() == ''
+                        and isinstance(el, NavigableString)
                         and can_extract):
                     el.extract()
 
         # Convert the children first
         for el in node.children:
-            if isinstance(el, Comment) or isinstance(el, Doctype):
+            if isinstance(el, Doctype) or isinstance(el, Comment):
                 continue
             elif isinstance(el, NavigableString):
                 text += self.process_text(el)
