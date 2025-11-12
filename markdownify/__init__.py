@@ -35,7 +35,6 @@ def chomp(text):
     """
     prefix = ' ' if text and text[0] == ' ' else ''
     suffix = ' ' if text and text[-1] == ' ' else ''
-    text = text.strip()
     return (prefix, suffix, text)
 
 
