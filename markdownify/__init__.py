@@ -62,7 +62,7 @@ def _todict(obj):
 class MarkdownConverter(object):
     class DefaultOptions:
         autolinks = True
-        bullets = '*+-'  # An iterable of bullet types.
+        bullets = '*+-'
         code_language = ''
         code_language_callback = None
         convert = None
