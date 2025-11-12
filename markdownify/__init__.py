@@ -249,10 +249,20 @@ class MarkdownConverter(object):
             return '  \n'
 
     def convert_code(self, el, text, convert_as_inline):
-        if el.parent.name == 'pre':
-            return text
-        converter = abstract_inline_conversion(lambda self: '`')
-        return converter(self, el, text, convert_as_inline)
+        """Convert code elements to Markdown"""
+        prefix, suffix, text = chomp(text)
+        if not text:
+            return ''
+    
+        # If the text contains backticks, use double backticks
+        num_ticks = 1
+        if '`' in text:
+            num_ticks = 2
+            while ('`' * num_ticks) in text:
+                num_ticks += 1
+    
+        ticks = '`' * num_ticks
+        return f'{prefix}{ticks}{text}{ticks}{suffix}'
 
     convert_del = abstract_inline_conversion(lambda self: '~~')
 
