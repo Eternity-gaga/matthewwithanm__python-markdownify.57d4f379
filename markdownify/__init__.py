@@ -407,4 +407,14 @@ class MarkdownConverter(object):
 
 
 def markdownify(html, **options):
-    return MarkdownConverter(**options).convert(html)
+    """Convert HTML to Markdown.
+    
+    Args:
+        html: HTML content to convert
+        **options: Configuration options for the converter
+    
+    Returns:
+        str: The converted Markdown content
+    """
+    converter = MarkdownConverter(**options)
+    return converter.convert(html)
