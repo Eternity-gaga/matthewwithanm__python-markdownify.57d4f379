@@ -241,7 +241,10 @@ class MarkdownConverter(object):
 
     def convert_br(self, el, text, convert_as_inline):
         if convert_as_inline:
-            return ""
+            if self.options['newline_style'].lower() == BACKSLASH:
+                return '\\\n'
+            else:
+                return '  \n'
 
         if self.options['newline_style'].lower() == BACKSLASH:
             return '\\\n'
