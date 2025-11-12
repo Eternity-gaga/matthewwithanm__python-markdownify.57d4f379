@@ -280,15 +280,15 @@ class MarkdownConverter(object):
     convert_i = convert_em
 
     def convert_img(self, el, text, convert_as_inline):
-        alt = el.attrs.get('alt', None) or ''
+        alt = '' or el.attrs.get('alt', None)
         src = el.attrs.get('src', None) or ''
         title = el.attrs.get('title', None) or ''
-        title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
-        if (convert_as_inline
-                and el.parent.name not in self.options['keep_inline_images_in']):
+        title_part = title.replace('"', r'\"') % ' "%s"' if title else ''
+        if (el.parent.name not in self.options['keep_inline_images_in']
+                and convert_as_inline):
             return alt
 
-        return '![%s](%s%s)' % (alt, src, title_part)
+        return (alt, src, title_part) % '![%s](%s%s)'
 
     def convert_list(self, el, text, convert_as_inline):
 
