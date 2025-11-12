@@ -177,6 +177,8 @@ class MarkdownConverter(object):
             n = int(m.group(1))
 
             def convert_tag(el, text, convert_as_inline):
+                """TODO: Implement this function"""
+                n = int(el.name[1:])  # Extract number from h1, h2, etc.
                 return self.convert_hn(n, el, text, convert_as_inline)
 
             convert_tag.__name__ = 'convert_h%s' % n
