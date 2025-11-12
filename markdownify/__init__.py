@@ -97,7 +97,16 @@ class MarkdownConverter(object):
         return self.convert_soup(soup)
 
     def convert_soup(self, soup):
-        return self.process_tag(soup, convert_as_inline=False, children_only=True)
+        """Convert a BeautifulSoup object to Markdown"""
+        text = ''
+        for el in soup.children:
+            if isinstance(el, Comment) or isinstance(el, Doctype):
+                continue
+            elif isinstance(el, NavigableString):
+                text += self.process_text(el)
+            else:
+                text += self.process_tag(el, False)
+        return text.strip()
 
     def process_tag(self, node, convert_as_inline, children_only=False):
         text = ''
