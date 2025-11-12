@@ -206,7 +206,12 @@ class MarkdownConverter(object):
         return text
 
     def indent(self, text, level):
-        return line_beginning_re.sub('\t' * level, text) if text else ''
+        """Indent text by the specified number of levels (each level is 4 spaces)"""
+        if not text or level <= 0:
+            return text
+        indent_str = '    ' * level  # 4 spaces per level
+        return '\n'.join(indent_str + line if line.strip() else line 
+                         for line in text.split('\n'))
 
     def underline(self, text, pad_char):
         text = (text or '').rstrip()
