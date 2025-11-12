@@ -376,7 +376,9 @@ class MarkdownConverter(object):
         return '\n\n' + text + '\n\n'
 
     def convert_td(self, el, text, convert_as_inline):
-        return ' ' + text.strip().replace("\n", " ") + ' |'
+        """Convert HTML table data cells to Markdown format"""
+        prefix, suffix, text = chomp(text)
+        return ' ' + text + ' |'
 
     def convert_th(self, el, text, convert_as_inline):
         return ' ' + text + ' |'
